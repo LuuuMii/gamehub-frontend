@@ -607,16 +607,19 @@ export default {
 
 <style scoped>
 .myContainer {
-  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+
+  display:flex;
+  gap:30px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding-left: 150px;
-  padding-right: 150px;
   position: relative;
 }
 .left-container {
-  width: 800px;
+  flex:1;
+  min-width:0;
 }
 .sticky-container {
   position: sticky;
