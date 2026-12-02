@@ -13,7 +13,7 @@
           <li><router-link to="/post/24">论坛</router-link></li>
           <li><router-link to="/userspace/1">关于</router-link></li>
           <li><router-link to="/video/1">视频</router-link></li>
-          <li><router-link to="/search/custom">搜索</router-link></li>
+          <li v-show="false"><router-link to="/search/custom">搜索</router-link></li>
         </ul>
       </div>
     </div>
@@ -144,7 +144,7 @@
     </div>
     <div class="rightContainer">
       <ul class="rightNavList">
-        <li>
+        <li v-show="false">
           <el-autocomplete
             ref="autoInput"
             v-if="isShowInput"

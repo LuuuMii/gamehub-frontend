@@ -401,7 +401,8 @@
           </div>
         </div>
       </div>
-      <div class="right-container" v-show="showRight">右边部分</div>
+      <!-- <div class="right-container" v-show="showRight">右边部分</div> -->
+      <div class="right-container" v-show="false">右边部分</div>
     </div>
     <!-- 收藏对话框 -->
     <div class="collection-dialog" v-if="isShowCollectDialog">

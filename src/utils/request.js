@@ -4,9 +4,16 @@ import { eventBus } from "@/mitt/eventBus";
 
 // 创建 axios 实例
 const service = axios.create({
-  baseURL: 'http://localhost:8888', // 你的后端接口地址
-  timeout: 15000 // 超时时间
+  // 本地开发环境
+  baseURL: 'http://localhost:8888',
+
+  // 服务器生产环境
+  // baseURL: '/backend',
+
+  timeout: 15000
 })
+
+
 
 // 请求拦截器
 service.interceptors.request.use(

@@ -89,12 +89,16 @@
             <input
               type="text"
               placeholder="请输入手机号"
-              maxlength="30"
+              maxlength="11"
               style="width: 180px"
+              v-model="phoneNumber"
             />
             <div class="phone-divider"></div>
-            <div class="get-verification-code get-verification-code">
+            <div class="get-verification-code get-verification-code" @click="getSmsCode" v-show="!isWaitingSmsCode">
               获取验证码
+            </div>
+            <div class="resend-sms" v-show="isWaitingSmsCode">
+              {{ "重新发送" + "("  + this.countdownTime + ")"}}
             </div>
           </div>
           <div class="password-box">
@@ -102,8 +106,9 @@
             <input
               type="text"
               placeholder="请输入验证码"
-              maxlength="6"
+              maxlength="4"
               style="width: 210px"
+              v-model="smsCode"
               oninput="value=value.replace(/[^\d]/g, '')"
             />
           </div>
@@ -162,6 +167,7 @@
 <script>
 import { eventBus } from "@/mitt/eventBus";
 import { loginByUsername, getUserInfoById } from "@/api/user";
+import { sendSmsVerifyCode } from "@/api/smsVerify"
 import router from "@/router";
 
 export default {
@@ -174,6 +180,12 @@ export default {
       username: "",
       password: "",
       isloginLoading: false,
+      phoneNumber:"",
+      smsCode:"",
+      isWaitingSmsCode:false,
+      countdownTime:120,
+      timer:null,
+      canClickSms:false,
     };
   },
   methods: {
@@ -244,7 +256,60 @@ export default {
         this.isloginLoading = false;
       }
     },
+    // 获取手机验证码
+    async getSmsCode(){
+      // 判断手机号是否合法
+      const reg = /^1[3-9]\d{9}$/;
+      
+      if(!reg.test(this.phoneNumber)){
+        this.$message.error("请输入正确的手机号!");
+        return;
+      }
+
+      //发送验证码
+      const res = await sendSmsVerifyCode(this.phoneNumber);
+      if(res.code === 200){
+        this.$message.success("验证码已发送!");
+        this.startCountDown(120);
+      }else if(res.code === 429){
+        this.$message.error("请勿重复发送验证码");
+        //设置时间
+        this.startCountDown(res.data);
+      }else{
+        this.$message.error("验证码发送失败,请稍后尝试!");
+      }
+      
+    },
+    // 开始倒计时
+    startCountDown(countdownTime){
+      this.isWaitingSmsCode = true;
+      this.countdownTime = countdownTime;
+      this.timer = setInterval(() => {
+        if(this.countdownTime > 0){
+          this.countdownTime--;
+        }else{
+          clearInterval(this.timer);
+          this.timer = null;
+          this.isWaitingSmsCode = false;
+        }
+      },1000)
+    },
+    // 验证码文本框检查(判断按钮是否可以点击)
+    checkSmsInput(){
+      const phoneValid = /^1[3-9]\d{9}$/.test(this.phoneNumber);
+      const codeValid = /^\d{6}$/.test(this.smsCode)
+
+      this.canClickSms = phoneValid && codeValid
+    },
   },
+  watch:{
+    phoneNumber(){
+      this.checkSmsInput();
+    },
+    smsCode(){
+      this.checkSmsInput();
+    }
+  }
 };
 </script>
 
@@ -596,5 +661,11 @@ input[type="password"]::placeholder {
 .important-tip {
   color: #00a1d6;
   cursor: pointer;
+}
+.resend-sms{
+  cursor: not-allowed;
+  font-size: 14px;
+  color: #c9ccd0;
+  font-family: "PingFang SC";
 }
 </style>
