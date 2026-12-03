@@ -4,6 +4,14 @@ export function loginByUsername(data){
     return request.post('/users/loginByUsername',data)
 }
 
+export function loginOrRegisterBySms(phoneNumber){
+    return request.post('/users/loginOrRegisterBySms',null,{
+        params:{
+            phoneNumber
+        }
+    })
+}
+
 export function getUserInfoById(userId){
     return request.get(`/users/getUserInfoById/${userId}`)
 }

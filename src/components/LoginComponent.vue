@@ -94,11 +94,16 @@
               v-model="phoneNumber"
             />
             <div class="phone-divider"></div>
-            <div class="get-verification-code get-verification-code" @click="getSmsCode" v-show="!isWaitingSmsCode">
+            <div
+              class="get-verification-code get-verification-code"
+              :class="{ 'not-allow-sms': !canClickSendSms }"
+              @click="getSmsCode"
+              v-show="!isWaitingSmsCode"
+            >
               获取验证码
             </div>
             <div class="resend-sms" v-show="isWaitingSmsCode">
-              {{ "重新发送" + "("  + this.countdownTime + ")"}}
+              {{ "重新发送" + "(" + this.countdownTime + ")" }}
             </div>
           </div>
           <div class="password-box">
@@ -128,7 +133,13 @@
             </div>
           </div>
           <div class="login-btn-phone" v-show="loginType === 1">
-            <div class="btn-phone">登录/注册</div>
+            <div
+              class="btn-phone"
+              :class="{ 'not-allow-btn': isloginLoading }"
+              @click="loginOrRegisterBySms"
+            >
+              登录/注册
+            </div>
           </div>
         </div>
         <div class="other-way-to-login">其他方式登录</div>
@@ -166,8 +177,12 @@
 
 <script>
 import { eventBus } from "@/mitt/eventBus";
-import { loginByUsername, getUserInfoById } from "@/api/user";
-import { sendSmsVerifyCode } from "@/api/smsVerify"
+import {
+  loginByUsername,
+  getUserInfoById,
+  loginOrRegisterBySms,
+} from "@/api/user";
+import { sendSmsVerifyCode, checkSmsVerifyCode } from "@/api/smsVerify";
 import router from "@/router";
 
 export default {
@@ -180,12 +195,13 @@ export default {
       username: "",
       password: "",
       isloginLoading: false,
-      phoneNumber:"",
-      smsCode:"",
-      isWaitingSmsCode:false,
-      countdownTime:120,
-      timer:null,
-      canClickSms:false,
+      phoneNumber: "",
+      smsCode: "",
+      isWaitingSmsCode: false,
+      countdownTime: 120,
+      timer: null,
+      canClickSendSms: false,
+      canClickSms: false,
     };
   },
   methods: {
@@ -214,37 +230,7 @@ export default {
         }
 
         // token
-        this.$store.commit("setToken", loginRes.data.token);
-        localStorage.setItem("token", loginRes.data.token);
-
-        // 等待用户信息返回
-        const userInfoRes = await getUserInfoById(loginRes.data.uid);
-
-        this.$store.commit("setUser", userInfoRes.data);
-
-        localStorage.setItem("userId", userInfoRes.data.id);
-        localStorage.setItem("username", userInfoRes.data.username);
-        localStorage.setItem("avatar", userInfoRes.data.avatar);
-
-        this.$message.success({
-          message: loginRes.message,
-          offset: 80,
-        });
-
-        this.closeLogin();
-
-        const redirectPath = sessionStorage.getItem("redirectPath");
-
-        const target = redirectPath || "/";
-
-        if (redirectPath) {
-          sessionStorage.removeItem("redirectPath");
-        }
-
-        // 避免重复跳转
-        if (router.currentRoute.path !== target) {
-          await router.push(target);
-        }
+        this.loginSuccess(loginRes);
       } catch (err) {
         console.error(err);
 
@@ -257,59 +243,131 @@ export default {
       }
     },
     // 获取手机验证码
-    async getSmsCode(){
+    async getSmsCode() {
       // 判断手机号是否合法
       const reg = /^1[3-9]\d{9}$/;
-      
-      if(!reg.test(this.phoneNumber)){
+
+      if (!reg.test(this.phoneNumber)) {
         this.$message.error("请输入正确的手机号!");
         return;
       }
 
       //发送验证码
       const res = await sendSmsVerifyCode(this.phoneNumber);
-      if(res.code === 200){
+      if (res.code === 200) {
         this.$message.success("验证码已发送!");
         this.startCountDown(120);
-      }else if(res.code === 429){
+      } else if (res.code === 429) {
         this.$message.error("请勿重复发送验证码");
         //设置时间
         this.startCountDown(res.data);
-      }else{
+      } else {
         this.$message.error("验证码发送失败,请稍后尝试!");
       }
-      
     },
     // 开始倒计时
-    startCountDown(countdownTime){
+    startCountDown(countdownTime) {
       this.isWaitingSmsCode = true;
       this.countdownTime = countdownTime;
       this.timer = setInterval(() => {
-        if(this.countdownTime > 0){
+        if (this.countdownTime > 0) {
           this.countdownTime--;
-        }else{
+        } else {
           clearInterval(this.timer);
           this.timer = null;
           this.isWaitingSmsCode = false;
         }
-      },1000)
+      }, 1000);
     },
     // 验证码文本框检查(判断按钮是否可以点击)
-    checkSmsInput(){
+    checkSmsInput() {
       const phoneValid = /^1[3-9]\d{9}$/.test(this.phoneNumber);
-      const codeValid = /^\d{6}$/.test(this.smsCode)
+      const codeValid = /^\d{6}$/.test(this.smsCode);
 
-      this.canClickSms = phoneValid && codeValid
+      this.canClickSendSms = phoneValid && this.phoneNumber.length === 11;
+
+      this.canClickSms = phoneValid && codeValid;
+    },
+    // 短信登录  登录/注册按钮
+    async loginOrRegisterBySms() {
+      this.isloginLoading = true;
+      //判断手机号和验证码是否合法
+      try {
+        if (
+          this.phoneNumber.length !== 11 ||
+          !/^1[3-9]\d{9}$/.test(this.phoneNumber)
+        ) {
+          this.$message.error("请输入正确的手机号!");
+          return;
+        }
+        if (this.smsCode.length !== 4) {
+          this.$message.error("请输入正确的验证码!");
+          return;
+        }
+
+        // 进行后端接口验证
+        const res = await checkSmsVerifyCode(this.phoneNumber, this.smsCode);
+        if (res.code === 200) {
+          // 验证码验证成功 进行登录操作
+          const loginRes = await loginOrRegisterBySms(this.phoneNumber);
+          this.loginSuccess(loginRes);
+        } else {
+          this.$message.error(res.message);
+        }
+      } catch (err) {
+        console.error(err);
+
+        this.$message.error({
+          message: "登录失败",
+          offset: 80,
+        });
+      } finally {
+        this.isloginLoading = false;
+      }
+    },
+    // 登录成功后 获取 个人数据并设置
+    async loginSuccess(loginRes) {
+      //token
+      this.$store.commit("setToken", loginRes.data.token);
+      localStorage.setItem("token", loginRes.data.token);
+
+      const userInfoRes = await getUserInfoById(loginRes.data.uid);
+
+      this.$store.commit("setUser", userInfoRes.data);
+
+      localStorage.setItem("userId", userInfoRes.data.id);
+      localStorage.setItem("username", userInfoRes.data.username);
+      localStorage.setItem("avatar", userInfoRes.data.avatar);
+
+      this.$message.success({
+        message: loginRes.message,
+        offset: 80,
+      });
+
+      this.closeLogin();
+
+      const redirectPath = sessionStorage.getItem("redirectPath");
+
+      const target = redirectPath || "/";
+
+      if (redirectPath) {
+        sessionStorage.removeItem("redirectPath");
+      }
+
+      // 避免重复跳转
+      if (router.currentRoute.path !== target) {
+        await router.push(target);
+      }
     },
   },
-  watch:{
-    phoneNumber(){
+  watch: {
+    phoneNumber() {
       this.checkSmsInput();
     },
-    smsCode(){
+    smsCode() {
       this.checkSmsInput();
-    }
-  }
+    },
+  },
 };
 </script>
 
@@ -662,10 +720,19 @@ input[type="password"]::placeholder {
   color: #00a1d6;
   cursor: pointer;
 }
-.resend-sms{
+.resend-sms {
   cursor: not-allowed;
   font-size: 14px;
   color: #c9ccd0;
   font-family: "PingFang SC";
+}
+.not-allow-sms {
+  color: #c9ccd0;
+  cursor: not-allowed;
+}
+.not-allow-btn {
+  cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.6;
 }
 </style>
