@@ -7,7 +7,7 @@
         <div class="login-scan-box">
           <img class="login-scan-qrcode" src="@/assets/qrcode.png" />
           <!-- 过期后出现的界面 点击刷新 -->
-          <div class="qrcode-expired-box" v-show="isQrCodeExpired">
+          <div class="qrcode-expired-box" v-show="isQrCodeExpired" @click="refreshQrcodehandler">
             <div class="qrcode-reload-box">
               <img src="@/assets/reload.png" />
             </div>
@@ -120,7 +120,7 @@
         </div>
         <div class="login-btn-box">
           <div class="btn-box-pwd" v-show="loginType === 0">
-            <div class="btn-register">注册</div>
+            <div class="btn-register" @click="registerHandler">注册</div>
             <div
               class="btn-login"
               :class="{
@@ -144,15 +144,15 @@
         </div>
         <div class="other-way-to-login">其他方式登录</div>
         <div class="other-way-to-login-box">
-          <div class="other-way-to-login-btn margin-right-30">
+          <div class="other-way-to-login-btn margin-right-30" @click="developBtnHandler">
             <img src="@/assets/icon/wxicon.png" />
             <div>微信登录</div>
           </div>
-          <div class="other-way-to-login-btn margin-right-30">
+          <div class="other-way-to-login-btn margin-right-30" @click="developBtnHandler">
             <img src="@/assets/icon/wbicon.png" />
             <div>微博登录</div>
           </div>
-          <div class="other-way-to-login-btn">
+          <div class="other-way-to-login-btn" @click="developBtnHandler">
             <img src="@/assets/icon/qqicon.png" />
             <div>QQ登录</div>
           </div>
@@ -189,7 +189,7 @@ export default {
   name: "LoginComponent",
   data() {
     return {
-      isQrCodeExpired: false,
+      isQrCodeExpired: true,
       loginType: 0,
       isShowPassword: false,
       username: "",
@@ -211,6 +211,9 @@ export default {
     },
     // 通过账号密码登录
     async loginByUsernameHandler() {
+      if(this.isloginLoading){
+        return;
+      }
       this.isloginLoading = true;
 
       try {
@@ -290,6 +293,9 @@ export default {
     },
     // 短信登录  登录/注册按钮
     async loginOrRegisterBySms() {
+      if(this.isloginLoading){
+        return;
+      }
       this.isloginLoading = true;
       //判断手机号和验证码是否合法
       try {
@@ -359,6 +365,21 @@ export default {
         await router.push(target);
       }
     },
+    // 二维码过期刷新点击事件
+    refreshQrcodehandler(){
+      this.$message.warning("二维码开发中!");
+    },
+    // 注册按钮点击事件
+    registerHandler(){
+      this.loginType = 1;
+      this.$message.info({
+        message:"输入手机号,注册账户!",
+      });
+    },
+    // 开发中按钮点击事件
+    developBtnHandler(){
+      this.$message.warning("正在开发中!");
+    }
   },
   watch: {
     phoneNumber() {

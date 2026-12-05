@@ -40,6 +40,10 @@ export function getArticleFromEs(query) {
     return request.post('/article/getArticleFromEs',query)
 }
 
+export function getArticleDetails(articleId){
+    return request.post(`/article/getArticleDetails/${articleId}`)
+}
+
 
 
 

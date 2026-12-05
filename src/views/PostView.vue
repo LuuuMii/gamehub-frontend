@@ -7,10 +7,10 @@
           <!-- 第一部分 -->
           <div class="avatar-name">
             <div class="avatar">
-              <img :src="authorDetails.avatar" alt="" />
+              <img :src="author.avatar" alt="" />
             </div>
             <div class="author-name">
-              <div class="author-name-div">{{ authorDetails.nickname }}</div>
+              <div class="author-name-div">{{ author.nickname }}</div>
               <div class="level-year">
                 <p>
                   <span>博客等级</span>
@@ -25,24 +25,24 @@
           <!-- 第二部分 -->
           <div class="author-records">
             <div class="one-record one-record-hover">
-              <div>{{ formatNumber(authorData.totalOriginArticleNum) }}</div>
+              <div>{{ formatNumber(authorData.articleCount) }}</div>
               <div>原创</div>
             </div>
             <div class="one-record">
-              <div>{{ formatNumber(authorData.totalLikeNum) }}</div>
+              <div>{{ formatNumber(authorData.totalLikeCount) }}</div>
               <div>点赞</div>
             </div>
             <div class="one-record">
-              <div>{{ formatNumber(authorData.totalCollectNum) }}</div>
+              <div>{{ formatNumber(authorData.totalCollectCount) }}</div>
               <div>收藏</div>
             </div>
             <div class="one-record one-record-hover">
-              <div>{{ formatNumber(authorData.totalFansNum) }}</div>
+              <div>{{ formatNumber(author.fansCount) }}</div>
               <div>粉丝</div>
             </div>
           </div>
           <!-- 第三部分 -->
-          <div class="author-buttons" v-if="isLogin && !isOwnerArticle">
+          <div class="author-buttons" v-if="isLogin && !userStatus.isAuthor">
             <div class="author-button1" @click="followAuthorHandler">
               <span>{{ isFollerFlag ? "已关注" : "关注" }}</span>
             </div>
@@ -175,7 +175,7 @@
         <div class="post-content-div">
           <div class="post-adjustment-div">
             <h1 class="post-content-title-h1">
-              {{ articleDetails.title }}
+              {{ article.title }}
             </h1>
             <!-- 文章类型 -->
             <div class="post-type-div">
@@ -187,12 +187,12 @@
                   alt=""
                 />
                 <span class="post-type-author-name">{{
-                  authorDetails.nickname
+                  author.nickname
                 }}</span>
                 <div class="post-type-icon-span">
                   <img class="post-type-icon" src="../assets/newUpTime2.png" />
                   <span class="post-type-update-time-span"
-                    >已于 {{ articleDetails.updateTime }} 修改</span
+                    >已于 {{ article.updateTime }} 修改</span
                   >
                 </div>
                 <div class="post-type-icon-span">
@@ -201,12 +201,12 @@
                     src="../assets/articleReadEyes2.png"
                   />
                   <span class="post-type-span"
-                    >阅读量 {{ formatNumber(articleDetails.viewCount) }}</span
+                    >阅读量 {{ formatNumber(article.viewCount) }}</span
                   >
                 </div>
                 <div
                   class="post-type-icon-span post-type-collect"
-                  :class="{ 'post-type-collect-active': isCollectedFlag }"
+                  :class="{ 'post-type-collect-active': userStatus.isCollectArticle }"
                   @click="openColectionDialog"
                 >
                   <img
@@ -214,12 +214,12 @@
                     src="../assets/tobarCollect2.png"
                   />
                   <span class="post-type-span"
-                    >收藏 {{ formatNumber(articleDetails.collectCount) }}</span
+                    >收藏 {{ formatNumber(article.collectCount) }}</span
                   >
                 </div>
                 <div
                   class="post-type-icon-span post-type-like"
-                  :class="{ 'post-type-like-active': isLikedFlag }"
+                  :class="{ 'post-type-like-active': userStatus.isLikeArticle }"
                   @click="likeArticleHandler"
                 >
                   <img
@@ -227,7 +227,7 @@
                     src="../assets/newHeart2023Black.png"
                   />
                   <span class="post-type-span"
-                    >点赞数 {{ formatNumber(articleDetails.likeCount) }}</span
+                    >点赞数 {{ formatNumber(article.likeCount) }}</span
                   >
                 </div>
               </div>
@@ -236,13 +236,13 @@
                 <!-- 分类专栏 -->
                 <span class="post-type-classification-span">所属类别:</span>
                 <div class="post-type-label-div">
-                  {{ articleDetails.category }}
+                  {{ article.category }}
                 </div>
                 <!-- 文章标签 -->
                 <span class="post-type-label-span">文章标签:</span>
                 <div
                   class="post-type-label-div"
-                  v-for="(item, index) in articleDetails.tags"
+                  v-for="(item, index) in article.tags"
                   :key="index"
                 >
                   {{ item.name }}
@@ -267,7 +267,7 @@
               </div>
             </div>
             <!-- 内容 -->
-            <div class="content1" v-html="articleDetails.content"></div>
+            <div class="content1" v-html="article.content"></div>
             <div>123123</div>
           </div>
 
@@ -275,9 +275,9 @@
           <div class="post-bottom-block">
             <div class="post-bottom-block-left">
               <img src="../assets/banner.jpg" />
-              <span>{{ authorDetails.nickname }}</span>
+              <span>{{ author.nickname }}</span>
               <div @click="followAuthorHandler">
-                {{ isFollerFlag ? "已关注" : "关注" }}
+                {{ userStatus.isFollowAuthor ? "已关注" : "关注" }}
               </div>
             </div>
             <div class="post-bottom-block-right">
@@ -285,12 +285,12 @@
                 <div class="popover-div">点赞</div>
                 <div
                   class="post-bottom-block-content1"
-                  :class="{ 'post-bottom-block-content1-active': isLikedFlag }"
+                  :class="{ 'post-bottom-block-content1-active': userStatus.isLikeArticle }"
                   @click="likeArticleHandler"
                   slot="reference"
                 >
                   <img src="../assets/icon/like.svg" />
-                  <span>{{ formatNumber(articleDetails.likeCount) }}</span>
+                  <span>{{ formatNumber(article.likeCount) }}</span>
                 </div>
               </el-popover>
               <el-popover placement="top" trigger="hover">
@@ -298,13 +298,13 @@
                 <div
                   class="post-bottom-block-content2"
                   :class="{
-                    'post-bottom-block-content2-active': isUnlikedFlag,
+                    'post-bottom-block-content2-active': userStatus.isUnlikeArticle,
                   }"
                   @click="unlikeArticleHandler"
                   slot="reference"
                 >
                   <img src="../assets/icon/dislike.svg" />
-                  <span>{{ formatNumber(articleDetails.unlikeCount) }}</span>
+                  <span>{{ formatNumber(article.unlikeCount) }}</span>
                 </div>
               </el-popover>
               <el-popover placement="top" trigger="hover">
@@ -313,12 +313,12 @@
                   class="post-bottom-block-content3"
                   @click="openColectionDialog"
                   :class="{
-                    'post-bottom-block-content3-active': isCollectedFlag,
+                    'post-bottom-block-content3-active': userStatus.isCollectArticle,
                   }"
                   slot="reference"
                 >
                   <img src="../assets/icon/star.svg" />
-                  <span>{{ formatNumber(articleDetails.collectCount) }}</span>
+                  <span>{{ formatNumber(article.collectCount) }}</span>
                 </div>
               </el-popover>
               <el-popover placement="top" trigger="hover">
@@ -473,13 +473,10 @@
 <script>
 import { eventBus } from "../mitt/eventBus";
 import {
-  getUserInfoByUsername,
   getAuthorDataForArticlePage,
 } from "@/api/user.js";
-import { getArticleById } from "@/api/article.js";
-import { getColumnByArticleId } from "@/api/userColumn.js";
+import { getArticleById, getArticleDetails } from "@/api/article.js";
 import {
-  getSubscribeDetail,
   subscribeColumn,
   unsubscribeColumn,
 } from "@/api/userColumnSubscribe.js";
@@ -517,10 +514,8 @@ export default {
       articleId: null,
       articleDetails: {},
       authorDetails: [],
-      authorData: {},
       authorId: null,
       isLogin: false,
-      isOwnerArticle: false,
       articleColumns: [{}],
       isSubScribeColumn: false,
       checkList: [],
@@ -535,6 +530,52 @@ export default {
       isLikedFlag: false,
       isUnlikedFlag: false,
       isFollerFlag: false,
+      author:{
+        id:1,
+        nickname:"默认用户",
+        avatar:"",
+        gender:"",
+        fansCount:0,
+        createTime:null,
+      },
+      article:{
+        id: null,
+        title: "",
+        content: "",
+        category: "",
+        tags: [],
+        coverImg: "",
+        summary: "",
+        columns: [],
+        type: "0",
+        visibleRange: "0",
+        visibleRangeDesc: "",
+        createBy: null,
+        status: "0",
+        statusDesc: "",
+        likeCount: 0,
+        unlikeCount: 0,
+        viewCount: 0,
+        collectCount: 0,
+        commentCount: 0,
+        isHot: "0",
+        createTime: "",
+        updateTime: "",
+        publishTime: ""
+      },
+      authorData:{
+        articleCount:0,
+        totalLikeCount:0,
+        totalCollectCount:0,
+        totalViewCount:0
+      },
+      userStatus:{
+        isLikeArticle:false,
+        isUnlikeArticle:false,
+        isCollectArticle:false,
+        isFollowAuthor:false,
+        isAuthor:false,
+      }
     };
   },
   created() {
@@ -549,10 +590,6 @@ export default {
     const token = localStorage.getItem("token");
     if (token) {
       this.isLogin = true;
-    }
-    const username = localStorage.getItem("username");
-    if (username === this.articleDetails.createBy) {
-      this.isOwnerArticle = true;
     }
   },
   methods: {
@@ -569,101 +606,20 @@ export default {
           };
           await addViewRecord(articleViewRecord);
         }
-        //查询文章信息
-        const articleRes = await getArticleById(this.articleId);
-        if (articleRes.code === 200) {
-          this.articleDetails = articleRes.data;
-          this.articleDetails.tags = JSON.parse(this.articleDetails.tags);
-        }
-        // 查询作者信息
-        const authorInfoRes = await getUserInfoByUsername(
-          articleRes.data.createBy
-        );
-        if (authorInfoRes.code === 200) {
-          this.authorDetails = authorInfoRes.data;
-        }
-        // 查询作者数据信息(总点赞数等)
-        const authorDataRes = await getAuthorDataForArticlePage(
-          authorInfoRes.data.username
-        );
-        if (authorDataRes.code === 200) {
-          this.authorData = authorDataRes.data;
-        }
-        // 查询该文章id 所包含的专栏数据
-        const articleColumnsRes = await getColumnByArticleId(this.articleId);
-        if (articleColumnsRes.code === 200) {
-          this.articleColumns = articleColumnsRes.data;
-        }
 
-        if (userId) {
-          // 查询当前用户是否订阅了
-          if (this.articleColumns.length > 0) {
-            const subscribeRes = await getSubscribeDetail(
-              userId,
-              this.articleColumns[0].id
-            );
-            if (subscribeRes.code === 200) {
-              // 有信息  查看status 是否为1 1则是订阅 否则是 为订阅
-              if (subscribeRes.data.status === "0") {
-                this.isSubScribeColumn = false;
-              } else if (subscribeRes.data.status === "1") {
-                this.isSubScribeColumn = true;
-              }
-            } else {
-              // 查询不到信息 则 当前用户没有订阅过该专栏
-              this.isSubScribeColumn = false;
-            }
-          }
-          // 判断当前用户是否已经收藏了这个文章
-          const userCollectionsRes =
-            await getUserCollectionFoldersByUserIdForTarget(
-              userId,
-              this.articleDetails.id,
-              "0"
-            );
-          this.isCollectedFlag = userCollectionsRes.data.some(
-            (item) => item.isCollected === "1"
-          );
-          // 查询当前用户关于这篇文章是否点赞  判断flag
-          const likeRecordRes = await getUserLikeRecord(
-            localStorage.getItem("userId"),
-            this.articleDetails.id,
-            "0"
-          );
-          if (likeRecordRes.code === 200) {
-            if (likeRecordRes.data.isDeleted === "0") {
-              this.isLikedFlag = true;
-            } else {
-              this.isLikedFlag = false;
-            }
-          }
-          // 查询当前用户是否点踩这篇文章 判断flag
-
-          const unLikeRecordRes = await getUserUnlikeRecord(
-            localStorage.getItem("userId"),
-            this.articleDetails.id,
-            "0"
-          );
-          if (unLikeRecordRes.code === 200) {
-            if (unLikeRecordRes.data.isDeleted === "0") {
-              this.isUnlikedFlag = true;
-            } else {
-              this.isUnlikedFlag = false;
-            }
-          }
-          // 查询当前用户是否关注作者
-          const userFollowRecordRes = await getUserFollowRecord(
-            localStorage.getItem("userId"),
-            this.authorDetails.id
-          );
-          if (userFollowRecordRes.code === 200) {
-            if (userFollowRecordRes.data.isDeleted === "0") {
-              this.isFollerFlag = true;
-            } else {
-              this.isFollerFlag = false;
-            }
-          }
+        // 获取文章页面的数据
+        const res = await getArticleDetails(this.articleId);
+        console.log(res);
+        this.author = res.data.author;
+        this.article = res.data.article;
+        if (typeof this.article.tags === "string") {
+          this.article.tags = JSON.parse(this.article.tags || "[]");
         }
+        if (typeof this.article.columns === "string") {
+          this.article.columns = JSON.parse(this.article.columns || "[]");
+        }
+        this.authorData = res.data.authorData;
+        this.userStatus = res.data.userStatus;
       } catch (e) {
         console.error(e);
       }
