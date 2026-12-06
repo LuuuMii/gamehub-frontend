@@ -186,9 +186,7 @@
                   src="../assets/original.png"
                   alt=""
                 />
-                <span class="post-type-author-name">{{
-                  author.nickname
-                }}</span>
+                <span class="post-type-author-name">{{ author.nickname }}</span>
                 <div class="post-type-icon-span">
                   <img class="post-type-icon" src="../assets/newUpTime2.png" />
                   <span class="post-type-update-time-span"
@@ -206,7 +204,9 @@
                 </div>
                 <div
                   class="post-type-icon-span post-type-collect"
-                  :class="{ 'post-type-collect-active': userStatus.isCollectArticle }"
+                  :class="{
+                    'post-type-collect-active': userStatus.isCollectArticle,
+                  }"
                   @click="openColectionDialog"
                 >
                   <img
@@ -220,7 +220,7 @@
                 <div
                   class="post-type-icon-span post-type-like"
                   :class="{ 'post-type-like-active': userStatus.isLikeArticle }"
-                  @click="likeArticleHandler"
+                  @click="voteArticle(1)"
                 >
                   <img
                     class="post-type-icon"
@@ -259,7 +259,10 @@
                 <span class="tit">{{ articleColumns[0].name }}</span>
                 <span class="dec">专栏收录该内容</span>
               </div>
-              <div class="post-special-column-right" v-if="articleColumns && articleColumns.length > 0">
+              <div
+                class="post-special-column-right"
+                v-if="articleColumns && articleColumns.length > 0"
+              >
                 <span>{{ articleColumns[0].totalArticleCount }} 篇文章</span>
                 <div @click="subscribeColumnHandler">
                   {{ isSubScribeColumn ? "已订阅" : "订阅专栏" }}
@@ -285,8 +288,11 @@
                 <div class="popover-div">点赞</div>
                 <div
                   class="post-bottom-block-content1"
-                  :class="{ 'post-bottom-block-content1-active': userStatus.isLikeArticle }"
-                  @click="likeArticleHandler"
+                  :class="{
+                    'post-bottom-block-content1-active':
+                      userStatus.isLikeArticle,
+                  }"
+                  @click="voteArticle(1)"
                   slot="reference"
                 >
                   <img src="../assets/icon/like.svg" />
@@ -298,9 +304,10 @@
                 <div
                   class="post-bottom-block-content2"
                   :class="{
-                    'post-bottom-block-content2-active': userStatus.isUnlikeArticle,
+                    'post-bottom-block-content2-active':
+                      userStatus.isUnlikeArticle,
                   }"
-                  @click="unlikeArticleHandler"
+                  @click="voteArticle(-1)"
                   slot="reference"
                 >
                   <img src="../assets/icon/dislike.svg" />
@@ -313,7 +320,8 @@
                   class="post-bottom-block-content3"
                   @click="openColectionDialog"
                   :class="{
-                    'post-bottom-block-content3-active': userStatus.isCollectArticle,
+                    'post-bottom-block-content3-active':
+                      userStatus.isCollectArticle,
                   }"
                   slot="reference"
                 >
@@ -472,9 +480,7 @@
 
 <script>
 import { eventBus } from "../mitt/eventBus";
-import {
-  getAuthorDataForArticlePage,
-} from "@/api/user.js";
+import { getAuthorDataForArticlePage } from "@/api/user.js";
 import { getArticleById, getArticleDetails } from "@/api/article.js";
 import {
   subscribeColumn,
@@ -486,19 +492,12 @@ import {
 } from "@/api/userCollectionFolder.js";
 import { syncCollectionRecords } from "@/api/userCollectionRecord.js";
 import {
-  insertUserLikeRecord,
-  getUserLikeRecord,
-} from "@/api/userLikeRecord.js";
-import {
-  syncUnlikeRecord,
-  getUserUnlikeRecord,
-} from "@/api/userUnlikeRecord.js";
-import {
   getUserFollowRecord,
   syncUserFollowRecord,
 } from "@/api/userFollowRecord.js";
 import { addViewRecord } from "@/api/articleViewRecord.js";
 import { getClientIP, getDeviceInfo } from "@/utils/clientInfo.js";
+import { voteArticle } from "@/api/userArticleVote.js"
 export default {
   name: "ScreenDetectLayout",
   data() {
@@ -530,15 +529,15 @@ export default {
       isLikedFlag: false,
       isUnlikedFlag: false,
       isFollerFlag: false,
-      author:{
-        id:1,
-        nickname:"默认用户",
-        avatar:"",
-        gender:"",
-        fansCount:0,
-        createTime:null,
+      author: {
+        id: 1,
+        nickname: "默认用户",
+        avatar: "",
+        gender: "",
+        fansCount: 0,
+        createTime: null,
       },
-      article:{
+      article: {
         id: null,
         title: "",
         content: "",
@@ -561,21 +560,23 @@ export default {
         isHot: "0",
         createTime: "",
         updateTime: "",
-        publishTime: ""
+        publishTime: "",
       },
-      authorData:{
-        articleCount:0,
-        totalLikeCount:0,
-        totalCollectCount:0,
-        totalViewCount:0
+      authorData: {
+        articleCount: 0,
+        totalLikeCount: 0,
+        totalCollectCount: 0,
+        totalViewCount: 0,
       },
-      userStatus:{
-        isLikeArticle:false,
-        isUnlikeArticle:false,
-        isCollectArticle:false,
-        isFollowAuthor:false,
-        isAuthor:false,
-      }
+      userStatus: {
+        isLikeArticle: false,
+        isUnlikeArticle: false,
+        isCollectArticle: false,
+        isFollowAuthor: false,
+        isAuthor: false,
+        voteType: null,
+      },
+      isVoteLoading: false,
     };
   },
   created() {
@@ -856,99 +857,41 @@ export default {
       }
     },
     // 点赞点击事件
-    async likeArticleHandler() {
-      // 判断是否是自己的文章
-      const likeRecord = {
-        userId: localStorage.getItem("userId"),
-        targetId: this.articleDetails.id,
-        targetType: "0",
-        status: "0",
-        isDeleted: this.isLikedFlag ? "1" : "0",
-      };
-      const res = await insertUserLikeRecord(
-        localStorage.getItem("userId"),
-        this.articleDetails.id,
-        "0",
-        likeRecord
-      );
-      if (res.code === 200) {
-        // 查询当前用户关于这篇文章是否点赞  判断flag
-        const likeRecordRes = await getUserLikeRecord(
-          localStorage.getItem("userId"),
-          this.articleDetails.id,
-          "0"
-        );
-        console.log(likeRecordRes);
-        if (likeRecordRes.code === 200) {
-          if (this.isLikedFlag) {
-            this.isLikedFlag = !this.isLikedFlag;
-            this.articleDetails.likeCount--;
-            this.authorData.totalLikeNum--;
-          } else {
-            this.isLikedFlag = !this.isLikedFlag;
-            this.articleDetails.likeCount++;
-            this.authorData.totalLikeNum++;
-          }
-          // 重新获取点赞数
-          //查询文章信息
-          // const articleRes = await getArticleById(this.articleId);
-          // if (articleRes.code === 200) {
-          //   this.articleDetails = articleRes.data;
-          //   this.articleDetails.tags = JSON.parse(this.articleDetails.tags);
-          // }
-          // 查询作者数据信息(总点赞数等)
-          // const authorDataRes = await getAuthorDataForArticlePage(
-          //   this.articleDetails.createBy
-          // );
-          // if (authorDataRes.code === 200) {
-          //   this.authorData = authorDataRes.data;
-          // }
-        }
+    async voteArticle(voteType) {
+      // 防止重复点击
+      if (this.isVoteLoading) {
+        return;
       }
-    },
-    // 点踩点击事件
-    async unlikeArticleHandler() {
-      const newData = {
-        userId: localStorage.getItem("userId"),
-        targetId: this.articleDetails.id,
-        targetType: "0",
-        status: "0",
-        isDeleted: "0",
-      };
-      const res = await syncUnlikeRecord(
-        localStorage.getItem("userId"),
-        this.articleDetails.id,
-        "0",
-        newData
-      );
-      if (res.code === 200) {
-        //查询当前用户关于这篇文章是否点踩  判断flag
-        const unlikeRecordRes = await getUserUnlikeRecord(
-          localStorage.getItem("userId"),
-          this.articleDetails.id,
-          "0"
-        );
-        if (unlikeRecordRes.code === 200) {
-          if (unlikeRecordRes.data.isDeleted === "0") {
-            this.isUnlikedFlag = true;
-          } else {
-            this.isUnlikedFlag = false;
-          }
-        }
-        //查询文章信息
-        const articleRes = await getArticleById(this.articleId);
-        if (articleRes.code === 200) {
-          this.articleDetails = articleRes.data;
-          this.articleDetails.tags = JSON.parse(this.articleDetails.tags);
-        }
-        // 查询作者数据信息(总点赞数等)
-        const authorDataRes = await getAuthorDataForArticlePage(
-          this.articleDetails.createBy
-        );
-        if (authorDataRes.code === 200) {
-          this.authorData = authorDataRes.data;
-        }
+      // 判断登录状态
+      if (!localStorage.getItem("userId")) {
+        this.$message.warning("请先登录");
+        return;
       }
+
+      this.isVoteLoading = true;
+
+      try{
+        const res = await voteArticle({
+          articleId: this.articleId,
+          voteType:voteType
+        })
+
+        if(res.code === 200){
+          // 更新状态
+          this.article.likeCount = res.data.likeCount;
+          this.article.unlikeCount = res.data.unlikeCount;
+          this.userStatus.voteType = res.data.voteType;
+
+          this.userStatus.isLikeArticle = res.data.voteType === 1;
+          this.userStatus.isUnlikeArticle = res.data.voteType === -1;
+        }
+
+      }catch(error){
+        console.error(error);
+      }finally{
+        this.isVoteLoading = false;
+      }
+
     },
     async followAuthorHandler() {
       // 判断是否是同一人 如果是 则无法关注
