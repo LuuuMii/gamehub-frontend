@@ -9,3 +9,7 @@ export function syncCollectionRecords(userId,targetId,targetType,data) {
         }
     })
 }
+
+export function updateCollectionRecord(dto){
+    return request.post("/user-collection-record/collection/record/update",dto)
+}

@@ -18,3 +18,11 @@ export function addUserCollectionFolder(data) {
 }
 
 
+export function getUserCollectionFolderList(targetId,targetType){
+    return request.get("/user-collection-folder/getFolderList",{
+        params:{
+            targetId,
+            targetType
+        }
+    })
+}

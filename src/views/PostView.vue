@@ -424,7 +424,7 @@
           >
             <input
               type="checkbox"
-              :value="item.name"
+              :value="item.id"
               v-model="selectedCollections"
             />
             <span class="checkbox"></span>
@@ -481,16 +481,16 @@
 <script>
 import { eventBus } from "../mitt/eventBus";
 import { getAuthorDataForArticlePage } from "@/api/user.js";
-import { getArticleById, getArticleDetails } from "@/api/article.js";
+import { getArticleDetails } from "@/api/article.js";
 import {
   subscribeColumn,
   unsubscribeColumn,
 } from "@/api/userColumnSubscribe.js";
 import {
-  getUserCollectionFoldersByUserIdForTarget,
   addUserCollectionFolder,
+  getUserCollectionFolderList
 } from "@/api/userCollectionFolder.js";
-import { syncCollectionRecords } from "@/api/userCollectionRecord.js";
+import { updateCollectionRecord } from "@/api/userCollectionRecord.js";
 import {
   getUserFollowRecord,
   syncUserFollowRecord,
@@ -580,6 +580,7 @@ export default {
     };
   },
   created() {
+
     eventBus.on("closeCollectionDialog", () => {
       this.isShowCollectDialog = false;
     });
@@ -610,7 +611,6 @@ export default {
 
         // 获取文章页面的数据
         const res = await getArticleDetails(this.articleId);
-        console.log(res);
         this.author = res.data.author;
         this.article = res.data.article;
         if (typeof this.article.tags === "string") {
@@ -713,19 +713,13 @@ export default {
     async openColectionDialog() {
       try {
         // 获取用户收藏栏
-        const userId = localStorage.getItem("userId");
-        const res = await getUserCollectionFoldersByUserIdForTarget(
-          userId,
-          this.articleDetails.id,
-          "0"
-        );
+        const res = await getUserCollectionFolderList(this.article.id,"0")
         this.collections = res.data;
         this.selectedCollections = [];
-        for (let i = 0; i < this.collections.length; i++) {
-          if (this.collections[i].isCollected === "1") {
-            this.selectedCollections.push(this.collections[i].name);
-          }
-        }
+        this.selectedCollections = this.collections
+          .filter(item => item.collected)
+          .map(item => item.id);
+
         this.isShowCollectDialog = true;
         this.hasChangedColletions = false;
         this.initialSelected = this.selectedCollections;
@@ -781,11 +775,7 @@ export default {
       const res = await addUserCollectionFolder(folder);
       if (res.code === 200) {
         //添加成功  刷新文件夹数据
-        const collectionRes = await getUserCollectionFoldersByUserIdForTarget(
-          localStorage.getItem("userId"),
-          this.articleDetails.id,
-          "0"
-        );
+        const collectionRes = await getUserCollectionFolderList(this.article.id,"0")
         this.collections = collectionRes.data;
         this.newCollectionName = "";
       } else {
@@ -801,59 +791,27 @@ export default {
         if (!this.hasChangedColletions) {
           return;
         }
-
+        
         const selectedIds = this.collections
-          .filter((item) => this.selectedCollections.includes(item.name))
+          .filter((item) => this.selectedCollections.includes(item.id))
           .map((item) => item.id);
 
-        const addingCollectionFolderList = [];
-        for (let i = 0; i < selectedIds.length; i++) {
-          const record = {
-            folderId: selectedIds[i],
-            userId: localStorage.getItem("userId"),
-            targetId: this.articleDetails.id,
-            targetType: "0",
-          };
-          addingCollectionFolderList.push(record);
+        const dto = {
+          targetId:this.article.id,
+          targetType:"0",
+          folderIds:selectedIds
         }
-        const syncRes = await syncCollectionRecords(
-          localStorage.getItem("userId"),
-          this.articleDetails.id,
-          "0",
-          addingCollectionFolderList
-        );
-
-        if (syncRes.code === 200) {
-          this.closeCollectionDialog();
-          // 重新获取数据
-          //查询文章信息
-          const articleRes = await getArticleById(this.articleId);
-          if (articleRes.code === 200) {
-            this.articleDetails = articleRes.data;
-            this.articleDetails.tags = JSON.parse(this.articleDetails.tags);
-          }
-          // 判断当前用户是否已经收藏了这个文章
-          const userCollectionsRes =
-            await getUserCollectionFoldersByUserIdForTarget(
-              localStorage.getItem("userId"),
-              this.articleDetails.id,
-              "0"
-            );
-          this.isCollectedFlag = userCollectionsRes.data.some(
-            (item) => item.isCollected === "1"
-          );
-
-          // 查询作者数据信息(总点赞数等)
-          const authorDataRes = await getAuthorDataForArticlePage(
-            articleRes.data.createBy
-          );
-          if (authorDataRes.code === 200) {
-            this.authorData = authorDataRes.data;
-          }
+        const res = await updateCollectionRecord(dto);
+        if(res.code === 200){
+          this.$message.success(res.message);
         }
+        
       } catch (e) {
         console.log(e);
         this.$message.error("操作失败，请稍后重试");
+      }finally{
+        this.closeCollectionDialog();
+        this.initData();
       }
     },
     // 点赞点击事件

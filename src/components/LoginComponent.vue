@@ -354,7 +354,7 @@ export default {
 
       const redirectPath = sessionStorage.getItem("redirectPath");
 
-      const target = redirectPath || "/";
+      const target = redirectPath || this.$route.fullPath;
 
       if (redirectPath) {
         sessionStorage.removeItem("redirectPath");
