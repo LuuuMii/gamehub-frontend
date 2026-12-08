@@ -83,6 +83,8 @@ export default {
 
       eventBus.emit("closeCollectionDialog");
       eventBus.emit("closeLogin");
+
+      sessionStorage.removeItem("redirectPath");
     },
     initData() {
       const token = localStorage.getItem("token");

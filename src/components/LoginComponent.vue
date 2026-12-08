@@ -208,6 +208,7 @@ export default {
     closeLogin() {
       eventBus.emit("closeLogin");
       eventBus.emit("closeMask");
+      sessionStorage.removeItem("redirectPath");
     },
     // 通过账号密码登录
     async loginByUsernameHandler() {

@@ -610,6 +610,13 @@ export default {
         }
 
         // 获取文章页面的数据
+        this.getArticlePageDetails();
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    async getArticlePageDetails(){
+      // 获取文章页面的数据
         const res = await getArticleDetails(this.articleId);
         this.author = res.data.author;
         this.article = res.data.article;
@@ -621,9 +628,6 @@ export default {
         }
         this.authorData = res.data.authorData;
         this.userStatus = res.data.userStatus;
-      } catch (e) {
-        console.error(e);
-      }
     },
     formatNumber(num) {
       if (num === null || num === undefined) return "0";
@@ -810,8 +814,8 @@ export default {
         console.log(e);
         this.$message.error("操作失败，请稍后重试");
       }finally{
+        await this.getArticlePageDetails();
         this.closeCollectionDialog();
-        this.initData();
       }
     },
     // 点赞点击事件
