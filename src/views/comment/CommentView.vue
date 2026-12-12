@@ -3,7 +3,7 @@
     <div class="top-bar">
       <div class="left-bar">
         <span class="comment-span">评论</span>
-        <span class="comment-number">86</span>
+        <span class="comment-number">{{ commentPage.allCommentCount }}</span>
       </div>
       <div>
         <img
@@ -29,7 +29,12 @@
           </textarea>
           <div class="between-space-div">
             <div>
-              <span class="s1">还能输入<span class="s2">{{ 1000 - commentContent.length }}</span>个字符</span>
+              <span class="s1"
+                >还能输入<span class="s2">{{
+                  1000 - commentContent.length
+                }}</span
+                >个字符</span
+              >
             </div>
             <div class="flex-div">
               <img
@@ -63,7 +68,7 @@
         >
           <!-- 左边头像 -->
           <div class="left-avatar-box">
-            <img :src="item.userAvatar" alt="" />
+            <img :src="item.avatar" alt="" />
           </div>
           <!-- 右边内容 -->
           <div class="right-content-box">
@@ -73,7 +78,7 @@
               @mouseleave="hiddenMoreBtnHandler(item)"
             >
               <div class="comment-data-box">
-                <span class="comment-name">{{ item.username }}</span>
+                <span class="comment-name">{{ item.nickname }}</span>
                 <span class="comment-data">{{
                   formatTimeAgo(item.createTime)
                 }}</span>
@@ -144,99 +149,153 @@
               </div>
             </div>
             <!-- 评论下面的回复 -->
-            <div
-              class="reply-again-box"
-              v-for="(sub, index) in item.childrenList"
-              :key="index"
-            >
-              <div class="again-left">
-                <img :src="sub.userAvatar" alt="" />
-              </div>
-              <div class="again-right">
-                <div
-                  class="top-box"
-                  @mouseenter="showMoreBtnHandler(sub)"
-                  @mouseleave="hiddenMoreBtnHandler(sub)"
-                >
-                  <div class="comment-data-box">
-                    <span class="comment-name">{{ sub.username }} </span>
-                    <span class="comment-data">回复</span>
-                    <span class="comment-data">{{ sub.replyUsername }}</span>
-                    <span class="comment-data">{{
-                      formatTimeAgo(sub.createTime)
-                    }}</span>
-                  </div>
-                  <div class="comment-op-box">
-                    <div
-                      class="more-op-btn"
-                      :class="{ 'more-op-btn-active': activeMoreBtnIndex === sub.id }"
-                    >
-                      <img src="@/assets/icon/more_777888.svg" />
-                    </div>
-                    <div
-                      class="reply-comment-btn"
-                      @click="openReplyComment(sub.id)"
-                      :class="{ 'reply-comment-btn-active': activeMoreBtnIndex === sub.id }"
-                    >
-                      <img
-                        src="@/assets/icon/newCommentReplyWhite.png"
-                        alt=""
-                      />
-                      <span>回复</span>
-                    </div>
-                    <div class="like-comment-btn">
-                      <img src="@/assets/icon/commentLikeHover.png" alt="" />
-                      <span>{{ sub.likeCount<=0? "" : sub.likeCount }}</span>
-                    </div>
-                  </div>
+            <template v-for="(sub, index) in item.replies">
+              <div
+                class="reply-again-box"
+                v-if="item.showAllReplies || index < 2"
+                :key="sub.id"
+              >
+                <div class="again-left">
+                  <img :src="sub.avatar" alt="" />
                 </div>
-                <div class="bottom-box1">
-                  <span>{{ sub.content }}</span>
-                </div>
-                <div class="reply-comment-again-box" v-show="activeReplyIndex === sub.id">
-                  <textarea
-                    class="reply-ta"
-                    rows="4"
-                    v-model="replyCommentContent"
-                    :placeholder="replyUserPlaceholder"
-                  ></textarea>
-                  <div class="between-space-div">
-                    <div>
-                      <span class="s1"
-                        >还能输入<span class="s2">1000</span>个字符</span
+                <div class="again-right">
+                  <div
+                    class="top-box"
+                    @mouseenter="showMoreBtnHandler(sub)"
+                    @mouseleave="hiddenMoreBtnHandler(sub)"
+                  >
+                    <div class="comment-data-box">
+                      <span class="comment-name">{{ sub.nickname }} </span>
+                      <span class="comment-data">回复</span>
+                      <span class="comment-data">{{
+                        sub.replyToNickname
+                      }}</span>
+                      <span class="comment-data">{{
+                        formatTimeAgo(sub.createTime)
+                      }}</span>
+                    </div>
+                    <div class="comment-op-box">
+                      <div
+                        class="more-op-btn"
+                        :class="{
+                          'more-op-btn-active': activeMoreBtnIndex === sub.id,
+                        }"
                       >
+                        <img src="@/assets/icon/more_777888.svg" />
+                      </div>
+                      <div
+                        class="reply-comment-btn"
+                        @click="openReplyComment(sub.id)"
+                        :class="{
+                          'reply-comment-btn-active':
+                            activeMoreBtnIndex === sub.id,
+                        }"
+                      >
+                        <img
+                          src="@/assets/icon/newCommentReplyWhite.png"
+                          alt=""
+                        />
+                        <span>回复</span>
+                      </div>
+                      <div class="like-comment-btn">
+                        <img src="@/assets/icon/commentLikeHover.png" alt="" />
+                        <span>{{
+                          sub.likeCount <= 0 ? "" : sub.likeCount
+                        }}</span>
+                      </div>
                     </div>
-                    <div class="flex-div">
-                      <img
-                        class="img-icon"
-                        src="../../assets/icon/commentEmotionIcon.png"
-                        title="添加表情"
-                      />
-                      <img
-                        class="img-icon"
-                        src="../../assets/icon/commentCodeIcon.png"
-                        title="代码块"
-                      />
-                      <div class="publish-btn" @click="replyCommentSubHandler(item,sub)">评论</div>
-                      <div></div>
+                  </div>
+                  <div class="bottom-box1">
+                    <span>{{ sub.content }}</span>
+                  </div>
+                  <div
+                    class="reply-comment-again-box"
+                    v-show="activeReplyIndex === sub.id"
+                  >
+                    <textarea
+                      class="reply-ta"
+                      rows="4"
+                      v-model="replyCommentContent"
+                      :placeholder="replyUserPlaceholder"
+                    ></textarea>
+                    <div class="between-space-div">
+                      <div>
+                        <span class="s1"
+                          >还能输入<span class="s2">1000</span>个字符</span
+                        >
+                      </div>
+                      <div class="flex-div">
+                        <img
+                          class="img-icon"
+                          src="../../assets/icon/commentEmotionIcon.png"
+                          title="添加表情"
+                        />
+                        <img
+                          class="img-icon"
+                          src="../../assets/icon/commentCodeIcon.png"
+                          title="代码块"
+                        />
+                        <div
+                          class="publish-btn"
+                          @click="replyCommentSubHandler(item, sub)"
+                        >
+                          评论
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
+            </template>
+
+            <div
+              class="show-more-reply-box"
+              v-show="!item.showAllReplies && item.replyCount > 2"
+            >
+              <span class="show-more-reply"
+                >共{{ item.replyCount }}条回复,</span
+              >
+              <span
+                class="show-more-reply show-more-reply-hover"
+                @click="item.showAllReplies = !item.showAllReplies"
+                >&nbsp;点击查看</span
+              >
+            </div>
+            <div class="reply-pagination-box" v-show="item.showAllReplies">
+              <div>
+                <el-pagination
+                  small
+                  layout="prev, pager, next"
+                  :total="item.replyCount"
+                  :page-size="item.replyPage.pageSize"
+                  :current-page="item.replyPage.pageNum"
+                  @current-change="
+                    (page) => replyCommentPageHandler(item, page)
+                  "
+                >
+                </el-pagination>
+              </div>
+              <span @click="item.showAllReplies = !item.showAllReplies"
+                >收起</span
+              >
             </div>
           </div>
         </div>
+      </div>
+      <div class="click-load-more-btn" v-show="commentPage.hasMore" @click="loadMoreComment">
+        <span>点击加载更多</span>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { eventBus } from "../../mitt/eventBus";
+import { eventBus } from "@/mitt/eventBus";
 import { formatTimeAgo } from "@/utils/time";
 import {
-  getArticleCommentByArticleId,
   addArticleComment,
+  getArticleCommentList,
+  getArticleReplies,
 } from "@/api/articleComment.js";
 export default {
   name: "CommentView",
@@ -256,13 +315,26 @@ export default {
       replyCommentContent: "",
       articleId: null,
       replyUserPlaceholder: "",
-      userAvatar:null,
+      userAvatar: null,
+      commentPage: {
+        pageNum: 1,
+        pageSize: 10,
+        total: 0,
+        allCommentCount:0,
+        loading: false,
+        hasMore: true,
+      },
+      loading: {
+        postCommentLoading: false,
+        replyCommentLoading: false,
+      },
     };
   },
   created() {
     //修改数据
     this.initData();
     this.userAvatar = localStorage.getItem("avatar");
+    this.articleId = this.$route.params.id;
   },
   mounted() {},
   beforeDestroy() {},
@@ -273,10 +345,65 @@ export default {
       if (articleId) {
         // 获取数据
         this.articleId = articleId;
-        const articleCommentRes = await getArticleCommentByArticleId(articleId);
-        this.comments = articleCommentRes.data;
-        console.log(this.comments);
+
+        this.getCommentList(false);
       }
+    },
+    // 获取评论
+    async getCommentList(reset = false) {
+      if (this.commentPage.loading) return;
+      if (reset) {
+        this.commentPage.pageNum = 1;
+        this.comments = [];
+      }
+      this.commentPage.loading = true;
+      try {
+        const res = await getArticleCommentList(
+          this.articleId,
+          this.commentPage.pageNum,
+          this.commentPage.pageSize
+        );
+        if (res.code === 200) {
+          const newComments = res.data.record;
+
+          newComments.forEach((comment) => {
+            this.$set(comment, "replyPage", {
+              pageNum: 1,
+              pageSize: 5,
+              hasMore: comment.replyCount > 0,
+              loading: false,
+            });
+            this.$set(comment, "showAllReplies", false);
+          });
+
+          if (reset) {
+            this.comments = newComments;
+          } else {
+            this.comments.push(...newComments);
+          }
+
+          this.commentPage.total = res.data.total;
+          this.commentPage.allCommentCount = res.data.allCommentCount;
+          this.commentPage.pageNum++;
+
+          this.commentPage.hasMore =
+            this.comments.length < this.commentPage.total;
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        this.commentPage.loading = false;
+      }
+    },
+    async replyCommentPageHandler(comment, page) {
+      comment.replyPage.pageNum = page;
+      const res = await getArticleReplies(
+        comment.id,
+        comment.replyPage.pageNum,
+        comment.replyPage.pageSize
+      );
+      comment.replies = res.data.record;
+      console.log(res);
     },
     // 发布评论
     async postCommentHandler() {
@@ -284,76 +411,111 @@ export default {
         this.$message.info("请输入内容~");
         return;
       }
-      const commentData = {
-        articleId: this.articleId,
-        userId: localStorage.getItem("userId"),
-        content: this.commentContent,
-      };
-      const res = await addArticleComment(commentData);
-      if (res.code === 200) {
-        //发布成功  重新获取数据
-        const articleCommentRes = await getArticleCommentByArticleId(
-          this.articleId
-        );
-        this.comments = articleCommentRes.data;
+      if (this.loading.postCommentLoading) {
+        return;
+      }
+      this.loading.postCommentLoading = true;
+      try {
+        const commentData = {
+          articleId: this.articleId,
+          content: this.commentContent,
+        };
+        const res = await addArticleComment(commentData);
+        if (res.code === 200) {
+          //发布成功  重新获取数据
+          await this.getCommentList(true);
+          this.callCommentCountChange(res.data.commentCount);
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        this.loading.postCommentLoading = false;
         this.commentContent = "";
       }
     },
     // 回复评论
     async replyCommentHandler(item) {
       if (this.replyCommentContent === "") {
+        this.$message.info("请输入内容~");
         return;
       }
-      console.log(item);
-      const replyComment = {
-        articleId: this.articleId,
-        userId: localStorage.getItem("userId"),
-        parentId: item.id,
-        replyUserId: item.userId,
-        content: this.replyCommentContent,
-      };
-      const res = await addArticleComment(replyComment);
-      if (res.code === 200) {
-        //发布成功  重新获取数据
-        const articleCommentRes = await getArticleCommentByArticleId(
-          this.articleId
-        );
-        this.comments = articleCommentRes.data;
+      if(this.loading.replyCommentLoading){
+        return;
+      }
+      this.loading.replyCommentLoading = true;
+      try{
+        const replyComment = {
+          articleId: this.articleId,
+          parentId: item.id,
+          replyUserId: item.userId,
+          content: this.replyCommentContent,
+        };
+        const res = await addArticleComment(replyComment);
+        if (res.code === 200) {
+          //发布成功  重新获取数据
+          await this.getCommentList(true);
+          this.callCommentCountChange(res.data.commentCount);
+        }
+      }catch(error){
+        console.log(error);
+      }finally{
+        this.loading.replyCommentLoading = false;
         this.replyCommentContent = "";
         this.hiddenMoreBtnHandler();
         this.activeReplyIndex = null;
       }
+      
+      
+      
     },
-    async replyCommentSubHandler(item,sub){
+    // 回复 回复评论
+    async replyCommentSubHandler(item, sub) {
       if (this.replyCommentContent === "") {
+        this.$message.info("请输入内容~");
         return;
       }
-      const replyComment = {
-        articleId: this.articleId,
-        userId: localStorage.getItem("userId"),
-        parentId: item.id,
-        replyUserId: sub.userId,
-        content: this.replyCommentContent,
-      };
-      const res = await addArticleComment(replyComment);
-      if (res.code === 200) {
-        //发布成功  重新获取数据
-        const articleCommentRes = await getArticleCommentByArticleId(
-          this.articleId
-        );
-        this.comments = articleCommentRes.data;
+      if(this.loading.postCommentLoading){
+        return;
+      }
+      this.loading.postCommentLoading = true;
+      try{
+        const replyComment = {
+          articleId: this.articleId,
+          parentId: item.id,
+          replyUserId: sub.userId,
+          content: this.replyCommentContent,
+        };
+        const res = await addArticleComment(replyComment);
+        if(res.code === 200){
+          //发布成功  重新获取数据
+          await this.getCommentList(true);
+          this.callCommentCountChange(res.data.commentCount);
+        }
+      }catch(error){
+        console.log(error);
+      }finally{
+        this.loading.postCommentLoading = false;
         this.replyCommentContent = "";
         this.hiddenMoreBtnHandler();
         this.activeReplyIndex = null;
       }
+      
+
+    },
+    // 回复成功后 通知 postView 评论数的增加
+    callCommentCountChange(commentCount){
+      eventBus.emit("articleCommentCountChange",commentCount);
+    },
+    loadMoreComment(){
+      this.getCommentList(false);
     },
     showMoreBtnHandler(item) {
       this.activeMoreBtnIndex = item.id;
-      this.replyUserPlaceholder = "回复 " + item.username;
+      this.replyUserPlaceholder = "回复 " + item.nickname;
     },
-    
+
     hiddenMoreBtnHandler(item) {
-      console.log(item);
+      void item;
       this.activeMoreBtnIndex = null;
     },
     openReplyComment(commentId) {
@@ -690,5 +852,56 @@ export default {
   background-color: #f8f9fb;
   border-radius: 8px;
   margin-top: 8px;
+}
+.reply-pagination-box {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+}
+.reply-pagination-box span {
+  font-size: 13px;
+  color: #9499a0;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  height: auto;
+}
+.reply-pagination-box span:hover {
+  cursor: pointer;
+  color: #00aeec;
+  transition: 0.1s;
+}
+.show-more-reply-box {
+  margin-top: 4px;
+}
+.show-more-reply {
+  font-size: 13px;
+  color: #9499a0;
+}
+.show-more-reply-hover:hover {
+  cursor: pointer;
+  color: #00aeec;
+  transition: 0.1s;
+}
+.click-load-more-btn {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.click-load-more-btn span {
+  border: 1px solid #b4b3b2;
+  border-radius: 8px;
+  width: 200px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  font-size: 14px;
+  color: #9499a0;
+}
+.click-load-more-btn span:hover {
+  cursor: pointer;
+  color: #00aeec;
+  transition: 0.1s;
 }
 </style>

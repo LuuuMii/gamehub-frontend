@@ -28,6 +28,7 @@ import CommentView from "./views/comment/CommentView.vue";
 import LoginComponent from "@/components/LoginComponent.vue";
 import { eventBus } from "./mitt/eventBus";
 import { getUserInfoByToken } from "@/api/user.js";
+import { clearUserInfo } from "@/utils/clearUserInfo.js";
 export default {
   components: {
     HeaderView,
@@ -98,10 +99,10 @@ export default {
             localStorage.setItem("username",res.data.username);
             localStorage.setItem("avatar",res.data.avatar);
           }else{
-            localStorage.removeItem("token");
-            localStorage.removeItem("userId");
-            localStorage.removeItem("username");
-            this.$router.push("/");
+            clearUserInfo();
+            if (this.$route.path !== "/") {
+              this.$router.push("/");
+            }
           }
         });
       }

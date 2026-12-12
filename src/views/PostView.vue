@@ -42,11 +42,11 @@
             </div>
           </div>
           <!-- 第三部分 -->
-          <div class="author-buttons" v-if="isLogin && !userStatus.isAuthor">
+          <div class="author-buttons">
             <div class="author-button1" @click="followAuthorHandler">
-              <span>{{ isFollerFlag ? "已关注" : "关注" }}</span>
+              <span>{{ userStatus.isFollowAuthor ? "已关注" : "关注" }}</span>
             </div>
-            <div class="author-button2"><span>私信</span></div>
+            <div class="author-button2" @click="privateMessageHandler"><span>私信</span></div>
           </div>
         </div>
         <!-- 轮播图 -->
@@ -277,7 +277,7 @@
           <!-- 底层边栏 -->
           <div class="post-bottom-block">
             <div class="post-bottom-block-left">
-              <img src="../assets/banner.jpg" />
+              <img :src="author.avatar" />
               <span>{{ author.nickname }}</span>
               <div @click="followAuthorHandler">
                 {{ userStatus.isFollowAuthor ? "已关注" : "关注" }}
@@ -337,7 +337,7 @@
                   @click="openComment"
                 >
                   <img src="../assets/icon/comment.svg" />
-                  <span>85</span>
+                  <span>{{ article.commentCount }}</span>
                 </div>
               </el-popover>
               <el-popover placement="top" trigger="hover">
@@ -364,7 +364,7 @@
         <!-- 评论区 -->
         <div class="comments-label">
           <div class="comments-left-div" @click="openComment">
-            <span class="comments-label-number">86 条评论&nbsp;&nbsp;</span>
+            <span class="comments-label-number">{{ article.commentCount }} 条评论&nbsp;&nbsp;</span>
             <img
               class="comments-label-arrow"
               src="../assets/icon/arrow-right.svg"
@@ -480,7 +480,6 @@
 
 <script>
 import { eventBus } from "../mitt/eventBus";
-import { getAuthorDataForArticlePage } from "@/api/user.js";
 import { getArticleDetails } from "@/api/article.js";
 import {
   subscribeColumn,
@@ -492,7 +491,6 @@ import {
 } from "@/api/userCollectionFolder.js";
 import { updateCollectionRecord } from "@/api/userCollectionRecord.js";
 import {
-  getUserFollowRecord,
   syncUserFollowRecord,
 } from "@/api/userFollowRecord.js";
 import { addViewRecord } from "@/api/articleViewRecord.js";
@@ -577,6 +575,9 @@ export default {
         voteType: null,
       },
       isVoteLoading: false,
+      loading:{
+        follow:false
+      }
     };
   },
   created() {
@@ -628,6 +629,7 @@ export default {
         }
         this.authorData = res.data.authorData;
         this.userStatus = res.data.userStatus;
+        console.log(res.data);
     },
     formatNumber(num) {
       if (num === null || num === undefined) return "0";
@@ -856,42 +858,50 @@ export default {
 
     },
     async followAuthorHandler() {
-      // 判断是否是同一人 如果是 则无法关注
-      if (this.articleDetails.createBy === localStorage.getItem("username")) {
+      if(this.loading.follow){
+        this.$message.warning("请勿频繁操作!");
         return;
       }
-      const recordData = {
-        followerId: localStorage.getItem("userId"),
-        followeeId: this.authorDetails.id,
-        remark: "",
-      };
-      const res = await syncUserFollowRecord(recordData);
-      if (res.code === 200) {
-        const recordRes = await getUserFollowRecord(
-          localStorage.getItem("userId"),
-          this.authorDetails.id
-        );
-        if (recordRes.code === 200) {
-          if (recordRes.data.isDeleted === "0") {
-            this.isFollerFlag = true;
-          } else {
-            this.isFollerFlag = false;
-          }
-        }
-        // 修改粉丝数量
-        // 查询作者数据信息(总点赞数等)
-        const authorDataRes = await getAuthorDataForArticlePage(
-          this.articleDetails.createBy
-        );
-        if (authorDataRes.code === 200) {
-          this.authorData = authorDataRes.data;
-        }
+      // 前端初步判断是否登录
+      if(localStorage.getItem("token") === null || localStorage.getItem("token") === ""){
+        this.$message.warning("请先登录!");
+        return;
       }
+      // 判断是否是同一人 如果是 则无法关注
+      if (this.article.createBy === localStorage.getItem("userId")) {
+        this.$message.warning("无法关注自己!");
+        return;
+      }
+
+      this.loading.follow = true;
+      try{
+        const res = await syncUserFollowRecord(this.article.createBy);
+        if (res.code === 200) {
+          this.userStatus.isFollowAuthor = res.data.isFollow;
+          this.author.fansCount = res.data.fansCount;
+        }else{
+          this.$message.error(res.message);
+        }
+      }catch(error){
+        console.log(error);
+      }finally{
+        this.loading.follow = false;
+      }
+      
     },
+    // 私信点击事件
+    privateMessageHandler(){
+      this.$message.warning("正在开发中!");
+    },
+    hanlerCommentCountChange(commentCount){
+      this.article.commentCount = commentCount;
+    }
   },
   mounted() {
     this.checkScreenSize();
     window.addEventListener("resize", this.checkScreenSize);
+
+    eventBus.on("articleCommentCountChange",this.hanlerCommentCountChange);
   },
   watch: {
     selectedCollections: {

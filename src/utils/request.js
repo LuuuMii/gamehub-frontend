@@ -1,6 +1,7 @@
 import axios from 'axios'
 import Vue from 'vue'
 import { eventBus } from "@/mitt/eventBus";
+import { clearUserInfo } from './clearUserInfo';
 
 // 创建 axios 实例
 const service = axios.create({
@@ -37,6 +38,7 @@ service.interceptors.response.use(
     // 统一处理成功响应
     const res = response.data
     if(res.code === 401){
+      clearUserInfo();
       eventBus.emit("openLogin");
       eventBus.emit("openMask");
     }

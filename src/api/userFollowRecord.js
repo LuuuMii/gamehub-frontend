@@ -1,7 +1,11 @@
 import request from '@/utils/request'
 
-export function syncUserFollowRecord(data) {
-    return request.post("/user-follow-record/syncUserFollowRecord",data)
+export function syncUserFollowRecord(followeeId) {
+    return request.post("/user-follow-record/syncUserFollowRecord",null,{
+        params:{
+            followeeId
+        }
+    })
 }
 
 export function getUserFollowRecord(followerId,followeeId) {
