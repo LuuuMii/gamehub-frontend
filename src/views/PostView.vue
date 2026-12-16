@@ -7,10 +7,10 @@
           <!-- 第一部分 -->
           <div class="avatar-name">
             <div class="avatar">
-              <img :src="author.avatar" alt="" />
+              <img :src="articleDetail.author.avatar" alt="" />
             </div>
             <div class="author-name">
-              <div class="author-name-div">{{ author.nickname }}</div>
+              <div class="author-name-div">{{ articleDetail.author.nickname }}</div>
               <div class="level-year">
                 <p>
                   <span>博客等级</span>
@@ -25,28 +25,30 @@
           <!-- 第二部分 -->
           <div class="author-records">
             <div class="one-record one-record-hover">
-              <div>{{ formatNumber(authorData.articleCount) }}</div>
+              <div>{{ formatNumber(articleDetail.authorData.articleCount) }}</div>
               <div>原创</div>
             </div>
             <div class="one-record">
-              <div>{{ formatNumber(authorData.totalLikeCount) }}</div>
+              <div>{{ formatNumber(articleDetail.authorData.totalLikeCount) }}</div>
               <div>点赞</div>
             </div>
             <div class="one-record">
-              <div>{{ formatNumber(authorData.totalCollectCount) }}</div>
+              <div>{{ formatNumber(articleDetail.authorData.totalCollectCount) }}</div>
               <div>收藏</div>
             </div>
             <div class="one-record one-record-hover">
-              <div>{{ formatNumber(author.fansCount) }}</div>
+              <div>{{ formatNumber(articleDetail.author.fansCount) }}</div>
               <div>粉丝</div>
             </div>
           </div>
           <!-- 第三部分 -->
           <div class="author-buttons">
             <div class="author-button1" @click="followAuthorHandler">
-              <span>{{ userStatus.isFollowAuthor ? "已关注" : "关注" }}</span>
+              <span>{{ articleDetail.userStatus.isFollowAuthor ? "已关注" : "关注" }}</span>
             </div>
-            <div class="author-button2" @click="privateMessageHandler"><span>私信</span></div>
+            <div class="author-button2" @click="privateMessageHandler">
+              <span>私信</span>
+            </div>
           </div>
         </div>
         <!-- 轮播图 -->
@@ -107,7 +109,7 @@
           </div>
         </div>
         <!-- 分类专栏 -->
-        <div class="latest-comment-div">
+        <div class="latest-comment-div" v-show="false">
           <div><h3 class="latest-comment-h3">热门文章</h3></div>
           <div class="latest-comment-all">
             <ul>
@@ -175,7 +177,7 @@
         <div class="post-content-div">
           <div class="post-adjustment-div">
             <h1 class="post-content-title-h1">
-              {{ article.title }}
+              {{ articleDetail.article.title }}
             </h1>
             <!-- 文章类型 -->
             <div class="post-type-div">
@@ -186,11 +188,11 @@
                   src="../assets/original.png"
                   alt=""
                 />
-                <span class="post-type-author-name">{{ author.nickname }}</span>
+                <span class="post-type-author-name">{{ articleDetail.author.nickname }}</span>
                 <div class="post-type-icon-span">
                   <img class="post-type-icon" src="../assets/newUpTime2.png" />
                   <span class="post-type-update-time-span"
-                    >已于 {{ article.updateTime }} 修改</span
+                    >已于 {{ articleDetail.article.updateTime }} 修改</span
                   >
                 </div>
                 <div class="post-type-icon-span">
@@ -199,13 +201,13 @@
                     src="../assets/articleReadEyes2.png"
                   />
                   <span class="post-type-span"
-                    >阅读量 {{ formatNumber(article.viewCount) }}</span
+                    >阅读量 {{ formatNumber(articleDetail.article.viewCount) }}</span
                   >
                 </div>
                 <div
                   class="post-type-icon-span post-type-collect"
                   :class="{
-                    'post-type-collect-active': userStatus.isCollectArticle,
+                    'post-type-collect-active': articleDetail.userStatus.isCollectArticle,
                   }"
                   @click="openColectionDialog"
                 >
@@ -214,12 +216,12 @@
                     src="../assets/tobarCollect2.png"
                   />
                   <span class="post-type-span"
-                    >收藏 {{ formatNumber(article.collectCount) }}</span
+                    >收藏 {{ formatNumber(articleDetail.article.collectCount) }}</span
                   >
                 </div>
                 <div
                   class="post-type-icon-span post-type-like"
-                  :class="{ 'post-type-like-active': userStatus.isLikeArticle }"
+                  :class="{ 'post-type-like-active': articleDetail.userStatus.isLikeArticle }"
                   @click="voteArticle(1)"
                 >
                   <img
@@ -227,7 +229,7 @@
                     src="../assets/newHeart2023Black.png"
                   />
                   <span class="post-type-span"
-                    >点赞数 {{ formatNumber(article.likeCount) }}</span
+                    >点赞数 {{ formatNumber(articleDetail.article.likeCount) }}</span
                   >
                 </div>
               </div>
@@ -236,13 +238,13 @@
                 <!-- 分类专栏 -->
                 <span class="post-type-classification-span">所属类别:</span>
                 <div class="post-type-label-div">
-                  {{ article.category }}
+                  {{ articleDetail.article.category }}
                 </div>
                 <!-- 文章标签 -->
                 <span class="post-type-label-span">文章标签:</span>
                 <div
                   class="post-type-label-div"
-                  v-for="(item, index) in article.tags"
+                  v-for="(item, index) in articleDetail.article.tags"
                   :key="index"
                 >
                   {{ item.name }}
@@ -270,17 +272,17 @@
               </div>
             </div>
             <!-- 内容 -->
-            <div class="content1" v-html="article.content"></div>
-            <div>123123</div>
+            <div class="content1" v-html="articleDetail.article.content"></div>
+            <div v-for="index in 10" :key="index">123123</div>
           </div>
 
           <!-- 底层边栏 -->
           <div class="post-bottom-block">
             <div class="post-bottom-block-left">
-              <img :src="author.avatar" />
-              <span>{{ author.nickname }}</span>
+              <img :src="articleDetail.author.avatar" />
+              <span>{{ articleDetail.author.nickname }}</span>
               <div @click="followAuthorHandler">
-                {{ userStatus.isFollowAuthor ? "已关注" : "关注" }}
+                {{ articleDetail.userStatus.isFollowAuthor ? "已关注" : "关注" }}
               </div>
             </div>
             <div class="post-bottom-block-right">
@@ -290,13 +292,13 @@
                   class="post-bottom-block-content1"
                   :class="{
                     'post-bottom-block-content1-active':
-                      userStatus.isLikeArticle,
+                      articleDetail.userStatus.isLikeArticle,
                   }"
                   @click="voteArticle(1)"
                   slot="reference"
                 >
                   <img src="../assets/icon/like.svg" />
-                  <span>{{ formatNumber(article.likeCount) }}</span>
+                  <span>{{ formatNumber(articleDetail.article.likeCount) }}</span>
                 </div>
               </el-popover>
               <el-popover placement="top" trigger="hover">
@@ -305,13 +307,13 @@
                   class="post-bottom-block-content2"
                   :class="{
                     'post-bottom-block-content2-active':
-                      userStatus.isUnlikeArticle,
+                      articleDetail.userStatus.isUnlikeArticle,
                   }"
                   @click="voteArticle(-1)"
                   slot="reference"
                 >
                   <img src="../assets/icon/dislike.svg" />
-                  <span>{{ formatNumber(article.unlikeCount) }}</span>
+                  <span>{{ formatNumber(articleDetail.article.unlikeCount) }}</span>
                 </div>
               </el-popover>
               <el-popover placement="top" trigger="hover">
@@ -321,12 +323,12 @@
                   @click="openColectionDialog"
                   :class="{
                     'post-bottom-block-content3-active':
-                      userStatus.isCollectArticle,
+                      articleDetail.userStatus.isCollectArticle,
                   }"
                   slot="reference"
                 >
                   <img src="../assets/icon/star.svg" />
-                  <span>{{ formatNumber(article.collectCount) }}</span>
+                  <span>{{ formatNumber(articleDetail.article.collectCount) }}</span>
                 </div>
               </el-popover>
               <el-popover placement="top" trigger="hover">
@@ -337,7 +339,7 @@
                   @click="openComment"
                 >
                   <img src="../assets/icon/comment.svg" />
-                  <span>{{ article.commentCount }}</span>
+                  <span>{{ articleDetail.article.commentCount }}</span>
                 </div>
               </el-popover>
               <el-popover placement="top" trigger="hover">
@@ -364,19 +366,21 @@
         <!-- 评论区 -->
         <div class="comments-label">
           <div class="comments-left-div" @click="openComment">
-            <span class="comments-label-number">{{ article.commentCount }} 条评论&nbsp;&nbsp;</span>
+            <span class="comments-label-number"
+              >{{ articleDetail.article.commentCount }} 条评论&nbsp;&nbsp;</span
+            >
             <img
               class="comments-label-arrow"
               src="../assets/icon/arrow-right.svg"
             />
           </div>
           <img class="comments-label-avatar" src="../assets/banner.jpg" />
-          <span class="comments-label-name">23遇见222</span>
+          <span class="comments-label-name">23遇见222123123</span>
           <span class="comments-label-hot-comment">热评</span>
           <span class="comments-label-hot-comment-content"
             >内容丰富详实，观点独到深刻，论证条理清晰。无论是素材的运用还是逻辑的推进都恰到好处。语言简洁流畅且富有感染力，读罢让人深受启发。</span
           >
-          <div class="comments-write-comment">写评论</div>
+          <div class="comments-write-comment" @click="openComment">写评论</div>
         </div>
         <!-- 推荐文章 -->
         <div class="recommend-post">
@@ -487,15 +491,13 @@ import {
 } from "@/api/userColumnSubscribe.js";
 import {
   addUserCollectionFolder,
-  getUserCollectionFolderList
+  getUserCollectionFolderList,
 } from "@/api/userCollectionFolder.js";
 import { updateCollectionRecord } from "@/api/userCollectionRecord.js";
-import {
-  syncUserFollowRecord,
-} from "@/api/userFollowRecord.js";
+import { syncUserFollowRecord } from "@/api/userFollowRecord.js";
 import { addViewRecord } from "@/api/articleViewRecord.js";
 import { getClientIP, getDeviceInfo } from "@/utils/clientInfo.js";
-import { voteArticle } from "@/api/userArticleVote.js"
+import { voteArticle } from "@/api/userArticleVote.js";
 export default {
   name: "ScreenDetectLayout",
   data() {
@@ -527,61 +529,62 @@ export default {
       isLikedFlag: false,
       isUnlikedFlag: false,
       isFollerFlag: false,
-      author: {
-        id: 1,
-        nickname: "默认用户",
-        avatar: "",
-        gender: "",
-        fansCount: 0,
-        createTime: null,
-      },
-      article: {
-        id: null,
-        title: "",
-        content: "",
-        category: "",
-        tags: [],
-        coverImg: "",
-        summary: "",
-        columns: [],
-        type: "0",
-        visibleRange: "0",
-        visibleRangeDesc: "",
-        createBy: null,
-        status: "0",
-        statusDesc: "",
-        likeCount: 0,
-        unlikeCount: 0,
-        viewCount: 0,
-        collectCount: 0,
-        commentCount: 0,
-        isHot: "0",
-        createTime: "",
-        updateTime: "",
-        publishTime: "",
-      },
-      authorData: {
-        articleCount: 0,
-        totalLikeCount: 0,
-        totalCollectCount: 0,
-        totalViewCount: 0,
-      },
-      userStatus: {
-        isLikeArticle: false,
-        isUnlikeArticle: false,
-        isCollectArticle: false,
-        isFollowAuthor: false,
-        isAuthor: false,
-        voteType: null,
+      articleDetail: {
+        author: {
+          id: 1,
+          nickname: "默认用户",
+          avatar: "",
+          gender: "",
+          fansCount: 0,
+          createTime: null,
+        },
+        article: {
+          id: null,
+          title: "",
+          content: "",
+          category: "",
+          tags: [],
+          coverImg: "",
+          summary: "",
+          columns: [],
+          type: "0",
+          visibleRange: "0",
+          visibleRangeDesc: "",
+          createBy: null,
+          status: "0",
+          statusDesc: "",
+          likeCount: 0,
+          unlikeCount: 0,
+          viewCount: 0,
+          collectCount: 0,
+          commentCount: 0,
+          isHot: "0",
+          createTime: "",
+          updateTime: "",
+          publishTime: "",
+        },
+        authorData: {
+          articleCount: 0,
+          totalLikeCount: 0,
+          totalCollectCount: 0,
+          totalViewCount: 0,
+        },
+        userStatus: {
+          isLikeArticle: false,
+          isUnlikeArticle: false,
+          isCollectArticle: false,
+          isFollowAuthor: false,
+          isAuthor: false,
+          voteType: null,
+        },
       },
       isVoteLoading: false,
-      loading:{
-        follow:false
-      }
+      loading: {
+        follow: false,
+      },
     };
   },
   created() {
-
     eventBus.on("closeCollectionDialog", () => {
       this.isShowCollectDialog = false;
     });
@@ -616,20 +619,20 @@ export default {
         console.error(e);
       }
     },
-    async getArticlePageDetails(){
+    async getArticlePageDetails() {
       // 获取文章页面的数据
-        const res = await getArticleDetails(this.articleId);
-        this.author = res.data.author;
-        this.article = res.data.article;
-        if (typeof this.article.tags === "string") {
-          this.article.tags = JSON.parse(this.article.tags || "[]");
-        }
-        if (typeof this.article.columns === "string") {
-          this.article.columns = JSON.parse(this.article.columns || "[]");
-        }
-        this.authorData = res.data.authorData;
-        this.userStatus = res.data.userStatus;
-        console.log(res.data);
+      const res = await getArticleDetails(this.articleId);
+      this.articleDetail.author = res.data.author;
+      this.articleDetail.article = res.data.article;
+      if (typeof this.articleDetail.article.tags === "string") {
+        this.articleDetail.article.tags = JSON.parse(this.articleDetail.article.tags || "[]");
+      }
+      if (typeof this.articleDetail.article.columns === "string") {
+        this.articleDetail.article.columns = JSON.parse(this.articleDetail.article.columns || "[]");
+      }
+      this.articleDetail.authorData = res.data.authorData;
+      this.articleDetail.userStatus = res.data.userStatus;
+      console.log(res.data);
     },
     formatNumber(num) {
       if (num === null || num === undefined) return "0";
@@ -719,12 +722,12 @@ export default {
     async openColectionDialog() {
       try {
         // 获取用户收藏栏
-        const res = await getUserCollectionFolderList(this.article.id,"0")
+        const res = await getUserCollectionFolderList(this.articleDetail.article.id, "0");
         this.collections = res.data;
         this.selectedCollections = [];
         this.selectedCollections = this.collections
-          .filter(item => item.collected)
-          .map(item => item.id);
+          .filter((item) => item.collected)
+          .map((item) => item.id);
 
         this.isShowCollectDialog = true;
         this.hasChangedColletions = false;
@@ -781,7 +784,10 @@ export default {
       const res = await addUserCollectionFolder(folder);
       if (res.code === 200) {
         //添加成功  刷新文件夹数据
-        const collectionRes = await getUserCollectionFolderList(this.article.id,"0")
+        const collectionRes = await getUserCollectionFolderList(
+          this.articleDetail.article.id,
+          "0"
+        );
         this.collections = collectionRes.data;
         this.newCollectionName = "";
       } else {
@@ -797,25 +803,24 @@ export default {
         if (!this.hasChangedColletions) {
           return;
         }
-        
+
         const selectedIds = this.collections
           .filter((item) => this.selectedCollections.includes(item.id))
           .map((item) => item.id);
 
         const dto = {
-          targetId:this.article.id,
-          targetType:"0",
-          folderIds:selectedIds
-        }
+          targetId: this.articleDetail.article.id,
+          targetType: "0",
+          folderIds: selectedIds,
+        };
         const res = await updateCollectionRecord(dto);
-        if(res.code === 200){
+        if (res.code === 200) {
           this.$message.success(res.message);
         }
-        
       } catch (e) {
         console.log(e);
         this.$message.error("操作失败，请稍后重试");
-      }finally{
+      } finally {
         await this.getArticlePageDetails();
         this.closeCollectionDialog();
       }
@@ -834,74 +839,74 @@ export default {
 
       this.isVoteLoading = true;
 
-      try{
+      try {
         const res = await voteArticle({
           articleId: this.articleId,
-          voteType:voteType
-        })
+          voteType: voteType,
+        });
 
-        if(res.code === 200){
+        if (res.code === 200) {
           // 更新状态
-          this.article.likeCount = res.data.likeCount;
-          this.article.unlikeCount = res.data.unlikeCount;
-          this.userStatus.voteType = res.data.voteType;
+          this.articleDetail.article.likeCount = res.data.likeCount;
+          this.articleDetail.article.unlikeCount = res.data.unlikeCount;
+          this.articleDetail.userStatus.voteType = res.data.voteType;
 
-          this.userStatus.isLikeArticle = res.data.voteType === 1;
-          this.userStatus.isUnlikeArticle = res.data.voteType === -1;
+          this.articleDetail.userStatus.isLikeArticle = res.data.voteType === 1;
+          this.articleDetail.userStatus.isUnlikeArticle = res.data.voteType === -1;
         }
-
-      }catch(error){
+      } catch (error) {
         console.error(error);
-      }finally{
+      } finally {
         this.isVoteLoading = false;
       }
-
     },
     async followAuthorHandler() {
-      if(this.loading.follow){
+      if (this.loading.follow) {
         this.$message.warning("请勿频繁操作!");
         return;
       }
       // 前端初步判断是否登录
-      if(localStorage.getItem("token") === null || localStorage.getItem("token") === ""){
+      if (
+        localStorage.getItem("token") === null ||
+        localStorage.getItem("token") === ""
+      ) {
         this.$message.warning("请先登录!");
         return;
       }
       // 判断是否是同一人 如果是 则无法关注
-      if (this.article.createBy === localStorage.getItem("userId")) {
+      if (this.articleDetail.article.createBy === localStorage.getItem("userId")) {
         this.$message.warning("无法关注自己!");
         return;
       }
 
       this.loading.follow = true;
-      try{
-        const res = await syncUserFollowRecord(this.article.createBy);
+      try {
+        const res = await syncUserFollowRecord(this.articleDetail.article.createBy);
         if (res.code === 200) {
-          this.userStatus.isFollowAuthor = res.data.isFollow;
-          this.author.fansCount = res.data.fansCount;
-        }else{
+          this.articleDetail.userStatus.isFollowAuthor = res.data.isFollow;
+          this.articleDetail.author.fansCount = res.data.fansCount;
+        } else {
           this.$message.error(res.message);
         }
-      }catch(error){
+      } catch (error) {
         console.log(error);
-      }finally{
+      } finally {
         this.loading.follow = false;
       }
-      
     },
     // 私信点击事件
-    privateMessageHandler(){
+    privateMessageHandler() {
       this.$message.warning("正在开发中!");
     },
-    hanlerCommentCountChange(commentCount){
-      this.article.commentCount = commentCount;
-    }
+    hanlerCommentCountChange(commentCount) {
+      this.articleDetail.article.commentCount = commentCount;
+    },
   },
   mounted() {
     this.checkScreenSize();
     window.addEventListener("resize", this.checkScreenSize);
 
-    eventBus.on("articleCommentCountChange",this.hanlerCommentCountChange);
+    eventBus.on("articleCommentCountChange", this.hanlerCommentCountChange);
   },
   watch: {
     selectedCollections: {
@@ -1828,12 +1833,17 @@ export default {
   border-radius: 50%;
 }
 .comments-label-name {
+  width: 70px;
   cursor: pointer;
   margin: 0 10px;
   font-size: 14px;
   color: #777888;
   font-family: "SF Pro SC", "SF Pro Text", "SF Pro Icons", "PingFang SC",
     "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .comments-label-hot-comment {
   padding: 2px;

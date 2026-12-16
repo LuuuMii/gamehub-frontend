@@ -102,10 +102,11 @@
                   <img src="@/assets/icon/newCommentReplyWhite.png" alt="" />
                   <span>回复</span>
                 </div>
-                <div class="like-comment-btn">
-                  <img src="@/assets/icon/commentLikeHover.png" alt="" />
+                <div class="like-comment-btn" @click="toggleComentLikeHandler(item)">
+                  <img v-if="item.isLike" src="@/assets/icon/commentLikeActive.png" alt="" />
+                  <img v-else src="@/assets/icon/commentLikeHover.png" alt="" />
                   <span>{{
-                    item.likeCount === 0 || !item.likeCount ? "" : 0
+                    item.isLike ? item.likeCount : ""
                   }}</span>
                 </div>
               </div>
@@ -197,8 +198,9 @@
                         />
                         <span>回复</span>
                       </div>
-                      <div class="like-comment-btn">
-                        <img src="@/assets/icon/commentLikeHover.png" alt="" />
+                      <div class="like-comment-btn" @click="toggleComentLikeHandler(sub)">
+                        <img v-if="sub.isLike" src="@/assets/icon/commentLikeActive.png" alt="" />
+                        <img v-else src="@/assets/icon/commentLikeHover.png" alt="" />
                         <span>{{
                           sub.likeCount <= 0 ? "" : sub.likeCount
                         }}</span>
@@ -297,6 +299,7 @@ import {
   getArticleCommentList,
   getArticleReplies,
 } from "@/api/articleComment.js";
+import { toggleCommentLike } from "@/api/articleCommentLike.js"
 export default {
   name: "CommentView",
   data() {
@@ -327,6 +330,7 @@ export default {
       loading: {
         postCommentLoading: false,
         replyCommentLoading: false,
+        toggleCommentLikeLoading: false,
       },
     };
   },
@@ -505,6 +509,32 @@ export default {
     // 回复成功后 通知 postView 评论数的增加
     callCommentCountChange(commentCount){
       eventBus.emit("articleCommentCountChange",commentCount);
+    },
+    // 评论点赞功能
+    async toggleComentLikeHandler(comment){
+      if(!localStorage.getItem("token")){
+        this.$message.warning("请先登录!");
+        return;
+      }
+      if(this.loading.toggleCommentLikeLoading){
+        this.$message.warning("请勿频繁操作!");
+        return;
+      }
+      this.loading.toggleCommentLikeLoading = true;
+
+      try {
+        const res = await toggleCommentLike(comment.id);
+        if(res.code === 200){
+          comment.isLike = res.data.isLiked;
+          comment.likeCount = res.data.likeCount;
+        }
+      } catch (error) {
+        console.log(error);
+      } finally{
+        this.loading.toggleCommentLikeLoading = false;
+      }
+
+
     },
     loadMoreComment(){
       this.getCommentList(false);
