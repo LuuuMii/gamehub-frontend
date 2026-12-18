@@ -364,6 +364,8 @@ export default {
       // 避免重复跳转
       if (router.currentRoute.path !== target) {
         await router.push(target);
+      }else{
+        window.location.reload();
       }
     },
     // 二维码过期刷新点击事件

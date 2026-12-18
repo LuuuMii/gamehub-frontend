@@ -16,7 +16,6 @@ export function getDeviceInfo() {
 
   const ua = navigator.userAgent
 
-  console.log(ua);
   let browser = "Unknown"
 
   if (ua.includes("Chrome")) browser = "Chrome"

@@ -44,6 +44,14 @@ export function getArticleDetails(articleId){
     return request.post(`/article/getArticleDetails/${articleId}`)
 }
 
-
+export function getRecommendedArticle(pageNum,pageSize,articleId) {
+    return request.get('/article/recommendedArticle',{
+        params:{
+            pageNum,
+            pageSize,
+            articleId
+        }
+    })
+}
 
 
